@@ -5,17 +5,17 @@ import io.github.fabricators_of_create.porting_lib.models.generators.block.Block
 import io.github.fabricators_of_create.porting_lib.models.generators.block.BlockStateProvider;
 import net.MrGise.bricked.Bricked;
 import net.MrGise.bricked.content.block.BrickedBlocks;
-import net.minecraft.core.Direction;
-import net.minecraft.data.PackOutput;
+import net.minecraft.data.DataOutput;
+import net.minecraft.util.math.Direction;
 
 public class BrickedBlockStateProvider extends BlockStateProvider {
-    public BrickedBlockStateProvider(PackOutput output, ExistingFileHelper exFileHelper) {
+    public BrickedBlockStateProvider(DataOutput output, ExistingFileHelper exFileHelper) {
         super(output, Bricked.MOD_ID, exFileHelper);
     }
 
     @Override
     protected void registerStatesAndModels() {
-        BlockModelBuilder brickStation = models().getBuilder(Bricked.util.resource().blockId(BrickedBlocks.BRICK_STATION))
+        BlockModelBuilder brickStation = models().getBuilder(Bricked.util.loc().blockId(BrickedBlocks.BRICK_STATION))
                 .texture("particle", mcLoc("block/smithing_table_top"))
                 .texture("side", mcLoc("block/smithing_table_side"))
                 .texture("top", mcLoc("block/smithing_table_top"))

@@ -1,7 +1,7 @@
 package net.MrGise.bricked.util;
 
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ItemLike;
+import net.minecraft.item.ItemConvertible;
+import net.minecraft.item.ItemStack;
 
 public class ItemUtil {
     private final String modid;
@@ -10,7 +10,7 @@ public class ItemUtil {
         this.modid = modid;
     }
 
-    public ItemStack toStack(ItemLike item) {
-        return item.asItem().getDefaultInstance();
+    public ItemStack toStack(ItemConvertible item) {
+        return item.asItem().getDefaultStack();
     }
 }

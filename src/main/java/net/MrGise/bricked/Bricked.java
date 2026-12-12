@@ -1,11 +1,12 @@
 package net.MrGise.bricked;
 
+import net.MrGise.bricked.content.brick.BrickedBricks;
+import net.MrGise.bricked.content.client.screen.BrickedMenuTypes;
 import net.MrGise.bricked.util.UtilCollection;
 import net.fabricmc.api.ModInitializer;
-
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Identifier;
 import net.MrGise.bricked.content.block.BrickedBlocks;
-import net.MrGise.bricked.content.item.BrickedItems;
+import net.MrGise.bricked.content.brick.BrickedItems;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,9 +24,11 @@ public class Bricked implements ModInitializer {
 	public void onInitialize() {
 		BrickedBlocks.init();
 		BrickedItems.init();
+		BrickedMenuTypes.init();
+		BrickedBricks.init();
 	}
 
-	public static ResourceLocation id(String path) {
-		return new ResourceLocation(MOD_ID, path);
+	public static Identifier id(String path) {
+		return new Identifier(MOD_ID, path);
 	}
 }

@@ -1,6 +1,6 @@
 package net.MrGise.bricked.util;
 
-import net.minecraft.network.chat.Component;
+import net.minecraft.text.Text;
 
 public class TranslationKeyUtil {
     private String modid;
@@ -11,15 +11,15 @@ public class TranslationKeyUtil {
         this.modid = modid;
     }
 
-    public Component withTemplate(String type, String modid, String name) {
-        return Component.translatable(keyTemplate.replace("%type%", type).replace("%mod_id%", modid).replace("%name%", name));
+    public Text withTemplate(String type, String modid, String name) {
+        return Text.translatable(keyTemplate.replace("%type%", type).replace("%mod_id%", modid).replace("%name%", name));
     }
 
-    public Component defaultCMTTitle(String name) {
+    public Text defaultCMTTitle(String name) {
         return withId("creative_mode_tab", name);
     }
 
-    public Component withId(String type, String name) {
+    public Text withId(String type, String name) {
         return withTemplate(type, this.modid, name);
     }
 }

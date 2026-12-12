@@ -2,12 +2,12 @@ package net.MrGise.bricked.util;
 
 public class UtilCollection {
     private final TranslationKeyUtil transKeyUtil;
-    private final ResourceLocationUtil resLocUtil;
+    private final LocationUtil resLocUtil;
     private final ItemUtil itemUtil;
 
     public UtilCollection(String modid) {
         this.transKeyUtil = new TranslationKeyUtil(modid);
-        this.resLocUtil = new ResourceLocationUtil(modid);
+        this.resLocUtil = new LocationUtil(modid);
         this.itemUtil = new ItemUtil(modid);
     }
 
@@ -15,10 +15,10 @@ public class UtilCollection {
         return this.itemUtil;
     }
 
-    public ResourceLocationUtil resource() {
+    public LocationUtil loc() {
         return this.resLocUtil;
     }
-    public ResourceLocationUtil.Affix affix() {
+    public LocationUtil.Affix affix() {
         return this.resLocUtil.affix();
     }
 
