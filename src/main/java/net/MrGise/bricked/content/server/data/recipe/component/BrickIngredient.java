@@ -1,31 +1,43 @@
 package net.MrGise.bricked.content.server.data.recipe.component;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonSyntaxException;
 import net.MrGise.bricked.content.registry.BrickedRegistries;
 import net.MrGise.bricked.content.registry.values.Brick;
-import net.MrGise.bricked.content.registry.values.BrickSize;
+import net.MrGise.bricked.content.registry.values.BrickType;
+import net.MrGise.bricked.content.server.data.recipe.BrickAssemblyRecipe;
 import net.MrGise.bricked.util.BrickUtil;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.Ingredient;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.JsonHelper;
+
 import java.util.Arrays;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 public class BrickIngredient {
-    private final int count;
-    private final BrickSize size;
-    private final String shape;
+    public static BrickIngredient EMPTY = new BrickIngredient(null, 0);
 
-    public BrickIngredient(int count, BrickSize size, String shape) {
+    private final BrickType type;
+    private final int count;
+
+    public BrickIngredient(BrickType type, int count) {
+        this.type = type;
         this.count = count;
-        this.size = size;
-        this.shape = shape;
     }
 
     public boolean test(ItemStack stack) {
         Brick stackBrick = BrickUtil.getBrick(stack);
-        return BrickUtil.isRegistered(stack) && stack.getCount() >= this.count && stackBrick.isValidSize(this.size) && stackBrick.isValidShape(this.shape);
+        return BrickUtil.isRegistered(stack) && stack.getCount() >= this.count && stackBrick.isValidType(this.type);
     }
 
     public Ingredient asIngredient() {
-        ItemStack[] validItems = BrickedRegistries.BRICK.stream().filter(brick -> brick.isValidSize(this.size) && brick.isValidShape(this.shape))
+        ItemStack[] validItems = BrickedRegistries.BRICK.stream().filter(brick -> brick.isValidType(this.type))
                 .flatMap(brick -> Arrays.stream(brick.brick().getMatchingStacks()))
                 .map(stack -> {
                     ItemStack copy = stack.copy();
@@ -33,5 +45,27 @@ public class BrickIngredient {
                     return copy;
                 }).toArray(ItemStack[]::new);
         return Ingredient.ofStacks(validItems);
+    }
+
+    public static BrickIngredient fromJson(JsonElement element) {
+        if (element != null && !element.isJsonNull()) {
+            if (element.isJsonObject()) {
+                return fromJsonObject(element.getAsJsonObject());
+            } else {
+                throw new JsonSyntaxException("Expected brick ingredient to be a singular object");
+            }
+        } else {
+            throw new JsonSyntaxException("Brick ingredient cannot be null");
+        }
+    }
+
+    private static BrickIngredient fromJsonObject(JsonObject object) {
+        if (object.has("type") && object.has("count")) {
+            BrickType type = BrickAssemblyRecipe.getBrickType(object);
+            int count = BrickAssemblyRecipe.getCount(object);
+            return new BrickIngredient(type, count);
+        } else {
+            throw new JsonSyntaxException("A brick ingredient has to have both a type and a count");
+        }
     }
 }

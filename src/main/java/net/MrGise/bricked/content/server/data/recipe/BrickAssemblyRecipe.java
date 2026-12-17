@@ -1,27 +1,29 @@
 package net.MrGise.bricked.content.server.data.recipe;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonSyntaxException;
+import net.MrGise.bricked.content.registry.BrickedRegistries;
+import net.MrGise.bricked.content.registry.values.BrickType;
 import net.MrGise.bricked.content.server.data.recipe.component.BrickIngredient;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.recipe.Recipe;
-import net.minecraft.recipe.RecipeSerializer;
-import net.minecraft.recipe.RecipeType;
+import net.minecraft.recipe.*;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.JsonHelper;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.world.World;
 import java.util.List;
 
 public class BrickAssemblyRecipe implements Recipe<SimpleInventory> {
-    private final ItemStack output;
+    private final ItemStack result;
     private final List<BrickIngredient> ingredients;
 
-    public BrickAssemblyRecipe(List<BrickIngredient> ingredients, ItemStack output) {
+    public BrickAssemblyRecipe(List<BrickIngredient> ingredients, ItemStack result) {
         this.ingredients = ingredients;
-        this.output = output;
+        this.result = result;
     }
 
     @Override
@@ -39,7 +41,7 @@ public class BrickAssemblyRecipe implements Recipe<SimpleInventory> {
 
     @Override
     public ItemStack craft(SimpleInventory inventory, DynamicRegistryManager dynamicRegistryManager) {
-        return output;
+        return result;
     }
 
     @Override
@@ -49,7 +51,7 @@ public class BrickAssemblyRecipe implements Recipe<SimpleInventory> {
 
     @Override
     public ItemStack getOutput(DynamicRegistryManager registryAccess) {
-        return output;
+        return result;
     }
 
     @Override
@@ -85,7 +87,16 @@ public class BrickAssemblyRecipe implements Recipe<SimpleInventory> {
 
         @Override
         public BrickAssemblyRecipe read(Identifier id, JsonObject json) {
-            return null;
+            ItemStack result = ShapedRecipe.outputFromJson(JsonHelper.getObject(json, "output"));
+
+            JsonArray ingredients = JsonHelper.getArray(json, "ingredients");
+            DefaultedList<BrickIngredient> inputs = DefaultedList.ofSize(18, BrickIngredient.EMPTY);
+
+            for (int i = 0; i < inputs.size(); i++) {
+                inputs.set(i, BrickIngredient.fromJson(ingredients.get(i)));
+            }
+
+            return new BrickAssemblyRecipe(inputs, result);
         }
 
         @Override
@@ -97,5 +108,14 @@ public class BrickAssemblyRecipe implements Recipe<SimpleInventory> {
         public void write(PacketByteBuf packetByteBuf, BrickAssemblyRecipe recipe) {
 
         }
+    }
+
+    public static BrickType getBrickType(JsonObject object) {
+        String typeId = JsonHelper.getString(object, "type");
+        return BrickedRegistries.BRICK_TYPE.getOrEmpty(Identifier.tryParse(typeId))
+                .orElseThrow(() -> new JsonSyntaxException("Unknown brick type '" + typeId + "'"));
+    }
+    public static int getCount(JsonObject object) {
+        return JsonHelper.getInt(object, "count");
     }
 }

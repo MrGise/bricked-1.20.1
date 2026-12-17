@@ -1,6 +1,5 @@
 package net.MrGise.bricked.content.registry.values;
 
-import java.util.Objects;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.Ingredient;
@@ -9,43 +8,35 @@ import net.minecraft.util.Identifier;
 
 public class Brick {
     private final Ingredient brick;
-    private final Identifier palette;
-    private final BrickSize size;
-    private final String shape;
+    private final Palette palette;
+    private final BrickType type;
 
-    public Brick(Ingredient brick, Identifier palette, BrickSize size) {
+    public Brick(Ingredient brick, Palette palette, BrickType type) {
         this.brick = brick;
         this.palette = palette;
-        this.size = size;
-        this.shape = "brick";
+        this.type = type;
     }
-    public Brick(Item brick, Identifier palette, BrickSize size) {
-        this(Ingredient.ofItems(brick), palette, size);
+    public Brick(Item brick, Palette palette, BrickType type) {
+        this(Ingredient.ofItems(brick), palette, type);
     }
-    public Brick(TagKey<Item> brick, Identifier palette, BrickSize size) {
-        this(Ingredient.fromTag(brick), palette, size);
+    public Brick(TagKey<Item> brick, Palette palette, BrickType type) {
+        this(Ingredient.fromTag(brick), palette, type);
     }
 
     public Ingredient brick() {
         return this.brick;
     }
-    public Identifier palette() {
+    public Palette palette() {
         return this.palette;
     }
-    public BrickSize size() {
-        return this.size;
-    }
-    public String shape() {
-        return this.shape;
+    public BrickType size() {
+        return this.type;
     }
 
     public boolean matches(ItemStack stack) {
         return this.brick.test(stack);
     }
-    public boolean isValidSize(BrickSize size) {
-        return this.size == size;
-    }
-    public boolean isValidShape(String shape) {
-        return Objects.equals(this.shape, shape);
+    public boolean isValidType(BrickType size) {
+        return this.type == size;
     }
 }
