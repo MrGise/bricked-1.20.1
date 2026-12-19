@@ -11,6 +11,7 @@ import net.MrGise.bricked.content.server.data.recipe.BrickAssemblyRecipe;
 import net.MrGise.bricked.util.BrickUtil;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.recipe.Ingredient;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
@@ -29,6 +30,10 @@ public class BrickIngredient {
     public BrickIngredient(BrickType type, int count) {
         this.type = type;
         this.count = count;
+    }
+
+    public static BrickIngredient fromPacket(PacketByteBuf buf) {
+        return new BrickIngredient(BrickUtil.getTypeOf(buf.readIdentifier()), buf.readInt());
     }
 
     public boolean test(ItemStack stack) {
@@ -67,5 +72,10 @@ public class BrickIngredient {
         } else {
             throw new JsonSyntaxException("A brick ingredient has to have both a type and a count");
         }
+    }
+
+    public void write(PacketByteBuf buf) {
+        buf.writeIdentifier(BrickUtil.getTypeId(this.type));
+        buf.writeInt(this.count);
     }
 }

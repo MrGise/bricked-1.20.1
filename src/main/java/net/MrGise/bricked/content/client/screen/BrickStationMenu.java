@@ -2,6 +2,7 @@ package net.MrGise.bricked.content.client.screen;
 
 import net.MrGise.bricked.content.block.BrickedBlocks;
 import net.MrGise.bricked.content.server.data.recipe.BrickAssemblyRecipe;
+import net.MrGise.bricked.util.BrickUtil;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.CraftingResultInventory;
@@ -46,7 +47,7 @@ public class BrickStationMenu extends ScreenHandler {
                 BrickStationMenu.this.onContentChanged(this);
             }
         };
-        checkSize(this.input, 7);
+        checkSize(this.input, 16);
 
         int colNum = 6;
         int index = 0;
@@ -58,8 +59,7 @@ public class BrickStationMenu extends ScreenHandler {
                 case 0 -> 5;
                 case 1 -> 3;
                 default -> throw new IllegalStateException("Unexpected value: " + i);
-            }
-                    ; j++) {
+            }; j++) {
                 v += j * rowDiff;
                 this.addSlot(new Slot(this.input, index, u, v));
                 index++;
@@ -77,12 +77,12 @@ public class BrickStationMenu extends ScreenHandler {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(inventory, col + row * 9 + 9, playerInvOffX + col * slotSize, playerInvOffY + row * slotSize));
+                this.addSlot(new BrickSlot(inventory, col + row * 9 + 9, playerInvOffX + col * slotSize, playerInvOffY + row * slotSize));
             }
         }
 
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(inventory, col, playerInvOffX + col * slotSize, 178));
+            this.addSlot(new BrickSlot(inventory, col, playerInvOffX + col * slotSize, 178));
         }
 
     }
@@ -122,6 +122,11 @@ public class BrickStationMenu extends ScreenHandler {
     }
 
     @Override
+    public void onContentChanged(Inventory inventory) {
+        super.onContentChanged(inventory);
+    }
+
+    @Override
     public boolean canUse(PlayerEntity player) {
         return canUse(this.access, player, BrickedBlocks.BRICK_STATION);
     }
@@ -133,13 +138,24 @@ public class BrickStationMenu extends ScreenHandler {
     }
 
     private class ResultSlot extends Slot {
-        public ResultSlot(Inventory container, int index, int x, int y) {
-            super(container, index, x, y);
+        public ResultSlot(Inventory inventory, int index, int x, int y) {
+            super(inventory, index, x, y);
         }
 
         @Override
         public boolean canInsert(ItemStack itemStack) {
             return false;
+        }
+    }
+
+    public class BrickSlot extends Slot {
+        public BrickSlot(Inventory inventory, int index, int x, int y) {
+            super(inventory, index, x, y);
+        }
+
+        @Override
+        public boolean canInsert(ItemStack itemStack) {
+            return BrickUtil.isRegistered(itemStack);
         }
     }
 

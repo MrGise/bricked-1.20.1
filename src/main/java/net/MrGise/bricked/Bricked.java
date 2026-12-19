@@ -2,6 +2,7 @@ package net.MrGise.bricked;
 
 import net.MrGise.bricked.content.brick.BrickedBricks;
 import net.MrGise.bricked.content.client.screen.BrickedMenuTypes;
+import net.MrGise.bricked.content.server.data.recipe.BrickedRecipes;
 import net.MrGise.bricked.util.UtilCollection;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.util.Identifier;
@@ -26,6 +27,7 @@ public class Bricked implements ModInitializer {
 		BrickedItems.init();
 		BrickedMenuTypes.init();
 		BrickedBricks.init();
+		BrickedRecipes.register();
 	}
 
 	public static Identifier id(String path) {

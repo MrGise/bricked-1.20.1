@@ -18,17 +18,21 @@ import net.minecraft.world.World;
 import java.util.List;
 
 public class BrickAssemblyRecipe implements Recipe<SimpleInventory> {
+    private final Identifier id;
     private final ItemStack result;
+    private final Ingredient base;
     private final List<BrickIngredient> ingredients;
 
-    public BrickAssemblyRecipe(List<BrickIngredient> ingredients, ItemStack result) {
+    public BrickAssemblyRecipe(Identifier id, Ingredient base, List<BrickIngredient> ingredients, ItemStack result) {
+        this.id = id;
+        this.base = base;
         this.ingredients = ingredients;
         this.result = result;
     }
 
     @Override
-    public boolean matches(SimpleInventory container, World level) {
-        if (level.isClient()) return false;
+    public boolean matches(SimpleInventory container, World world) {
+        if (world.isClient()) return false;
 
         boolean match = false;
 
@@ -50,25 +54,36 @@ public class BrickAssemblyRecipe implements Recipe<SimpleInventory> {
     }
 
     @Override
-    public ItemStack getOutput(DynamicRegistryManager registryAccess) {
-        return result;
+    public ItemStack getOutput(DynamicRegistryManager dynamicRegistryManager) {
+        return null;
     }
 
     @Override
     public Identifier getId() {
-        return null;
+        return this.id;
     }
 
     @Override
     public DefaultedList<Ingredient> getIngredients() {
-        DefaultedList<Ingredient> list = DefaultedList.ofSize(this.ingredients.size());
+        DefaultedList<Ingredient> list = DefaultedList.ofSize(this.ingredients.size() + 1);
+        list.add(this.base);
         list.addAll(this.ingredients.stream().map(BrickIngredient::asIngredient).toList());
         return list;
     }
 
+    public DefaultedList<BrickIngredient> getIngredientsB() {
+        DefaultedList<BrickIngredient> list = DefaultedList.ofSize(this.ingredients.size());
+        list.addAll(this.ingredients);
+        return list;
+    }
+
+    public Ingredient getBase() {
+        return this.base;
+    }
+
     @Override
     public RecipeSerializer<?> getSerializer() {
-        return null;
+        return Serializer.INSTANCE;
     }
 
     @Override
@@ -90,23 +105,39 @@ public class BrickAssemblyRecipe implements Recipe<SimpleInventory> {
             ItemStack result = ShapedRecipe.outputFromJson(JsonHelper.getObject(json, "output"));
 
             JsonArray ingredients = JsonHelper.getArray(json, "ingredients");
-            DefaultedList<BrickIngredient> inputs = DefaultedList.ofSize(18, BrickIngredient.EMPTY);
+            DefaultedList<BrickIngredient> inputs = DefaultedList.ofSize(16, BrickIngredient.EMPTY);
 
             for (int i = 0; i < inputs.size(); i++) {
                 inputs.set(i, BrickIngredient.fromJson(ingredients.get(i)));
             }
 
-            return new BrickAssemblyRecipe(inputs, result);
+            Ingredient base = Ingredient.fromJson(JsonHelper.getElement(json, "base"));
+
+            return new BrickAssemblyRecipe(id, base, inputs, result);
         }
 
         @Override
-        public BrickAssemblyRecipe read(Identifier id, PacketByteBuf packetByteBuf) {
-            return null;
+        public BrickAssemblyRecipe read(Identifier id, PacketByteBuf buf) {
+            DefaultedList<BrickIngredient> inputs = DefaultedList.ofSize(buf.readInt(), BrickIngredient.EMPTY);
+
+            for (int i = 0; i < inputs.size(); i++) {
+                inputs.set(i, BrickIngredient.fromPacket(buf));
+            }
+
+            Ingredient base = Ingredient.fromPacket(buf);
+
+            ItemStack result = buf.readItemStack();
+            return new BrickAssemblyRecipe(id, base, inputs, result);
         }
 
         @Override
-        public void write(PacketByteBuf packetByteBuf, BrickAssemblyRecipe recipe) {
-
+        public void write(PacketByteBuf buf, BrickAssemblyRecipe recipe) {
+            buf.writeInt(recipe.getIngredients().size());
+            for (BrickIngredient ing : recipe.getIngredientsB()) {
+                ing.write(buf);
+            }
+            recipe.getBase().write(buf);
+            buf.writeItemStack(recipe.getOutput(null));
         }
     }
 

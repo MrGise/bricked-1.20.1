@@ -62,6 +62,14 @@ public class BrickUtil {
         return new Identifier(typeId.getNamespace(), "textures/gui/type/" + typeId.getPath() + ".png");
     }
 
+    public static BrickType getTypeOf(Identifier type) {
+        return BrickedRegistries.BRICK_TYPE.get(type);
+    }
+
+    public static Identifier getTypeId(BrickType type) {
+        return BrickedRegistries.BRICK_TYPE.getId(type);
+    }
+
     public String getTypeRegPrefix(BrickType type) {
         Identifier typeId = BrickedRegistries.BRICK_TYPE.getId(type);
         assert typeId != null;
